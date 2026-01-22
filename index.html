@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CausalFlow: The Complete Collider Guide</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #64748b;
+            --accent: #06b6d4;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --purple: #a855f7;
+            --pink: #ec4899;
+            --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: var(--font-main);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.03;
+            background-image: 
+                radial-gradient(circle at 25% 25%, var(--accent) 2px, transparent 2px),
+                radial-gradient(circle at 75% 75%, var(--primary) 2px, transparent 2px);
+            background-size: 60px 60px;
+        }
+
+        /* Navigation */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #334155;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 1.5rem;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, var(--accent), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-tab {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: var(--secondary);
+            transition: all 0.3s;
+        }
+
+        .nav-tab:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+        .nav-tab.active { background: var(--primary); color: white; }
+
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .progress-bar-mini {
+            width: 120px;
+            height: 6px;
+            background: #334155;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar-mini-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--primary));
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            font-size: 0.8rem;
+            color: var(--secondary);
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 2rem 4rem;
+        }
+
+        /* Module Card */
+        .module-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            border: 1px solid #334155;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .module-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .module-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .module-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .module-subtitle {
+            color: var(--secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Content Styles */
+        .content-section {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--accent);
+        }
+
+        p {
+            line-height: 1.8;
+            color: #cbd5e1;
+            font-size: 1.05rem;
+            margin-bottom: 1rem;
+        }
+
+        .highlight { color: var(--accent); font-weight: 600; }
+        .danger-highlight { color: var(--danger); font-weight: 600; }
+        .success-highlight { color: var(--success); font-weight: 600; }
+
+        /* DAG Display */
+        .dag-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            background: rgba(0,0,0,0.3);
+            border-radius: 16px;
+            margin: 1.5rem 0;
+            min-height: 200px;
+            border: 1px solid #334155;
+        }
+
+        .dag-formula {
+            font-size: 2rem;
+            font-weight: 300;
+            text-align: center;
+            letter-spacing: 0.5rem;
+        }
+
+        .dag-formula .node {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin: 0 0.5rem;
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+
+        .dag-formula .arrow {
+            color: var(--secondary);
+            font-size: 1.5rem;
+        }
+
+        .node-x { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .node-y { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+        .node-z { background: linear-gradient(135deg, var(--accent), #0891b2); box-shadow: 0 0 30px rgba(6, 182, 212, 0.4); }
+
+        /* Interactive Stage */
+        .interactive-stage {
+            background: linear-gradient(180deg, rgba(0,0,0,0.4), rgba(0,0,0,0.2));
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid #334155;
+            margin: 1.5rem 0;
+        }
+
+        .stage-header {
+            padding: 1rem 1.5rem;
+            background: rgba(0,0,0,0.3);
+            border-bottom: 1px solid #334155;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stage-title {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .stage-canvas-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Controls Panel */
+        .controls-panel {
+            padding: 1rem 1.5rem;
+            background: rgba(0,0,0,0.3);
+            border-top: 1px solid #334155;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .control-label {
+            font-size: 0.85rem;
+            color: var(--secondary);
+        }
+
+        /* Buttons */
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        button:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4); 
+        }
+
+        button:active { transform: translateY(0); }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--secondary);
+            color: var(--secondary);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--text);
+            color: var(--text);
+            box-shadow: none;
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: #000;
+        }
+
+        .btn-accent:hover {
+            box-shadow: 0 8px 20px rgba(6, 182, 212, 0.4);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: #000;
+        }
+
+        .btn-success:hover {
+            box-shadow: 0 8px 20px rgba(34, 197, 94, 0.4);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        .toggle-group {
+            display: flex;
+            background: #0f172a;
+            border-radius: 10px;
+            padding: 4px;
+        }
+
+        .toggle-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            background: transparent;
+            color: var(--secondary);
+            border: none;
+        }
+
+        .toggle-btn:hover {
+            transform: none;
+            box-shadow: none;
+            color: var(--text);
+        }
+
+        .toggle-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Stats Display */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .stat-card {
+            background: rgba(0,0,0,0.3);
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            font-family: monospace;
+        }
+
+        .stat-value.positive { color: var(--success); }
+        .stat-value.negative { color: var(--danger); }
+        .stat-value.neutral { color: var(--secondary); }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--secondary);
+            margin-top: 0.25rem;
+        }
+
+        /* Callout Boxes */
+        .callout {
+            padding: 1.25rem 1.5rem;
+            border-radius: 12px;
+            margin: 1.5rem 0;
+            border-left: 4px solid;
+        }
+
+        .callout-info {
+            background: rgba(6, 182, 212, 0.1);
+            border-color: var(--accent);
+        }
+
+        .callout-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: var(--warning);
+        }
+
+        .callout-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--danger);
+        }
+
+        .callout-success {
+            background: rgba(34, 197, 94, 0.1);
+            border-color: var(--success);
+        }
+
+        .callout-title {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .callout-info .callout-title { color: var(--accent); }
+        .callout-warning .callout-title { color: var(--warning); }
+        .callout-danger .callout-title { color: var(--danger); }
+        .callout-success .callout-title { color: var(--success); }
+
+        .callout p { margin: 0; font-size: 0.95rem; }
+
+        /* Example Cards Grid */
+        .examples-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .example-card {
+            background: rgba(0,0,0,0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid #334155;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .example-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .example-card.active {
+            border-color: var(--accent);
+            box-shadow: 0 0 30px rgba(6, 182, 212, 0.2);
+        }
+
+        .example-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .example-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .example-desc {
+            font-size: 0.9rem;
+            color: var(--secondary);
+            line-height: 1.5;
+        }
+
+        /* Quiz Styles */
+        .quiz-container {
+            margin: 1.5rem 0;
+        }
+
+        .quiz-question {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .quiz-option {
+            background: rgba(0,0,0,0.3);
+            padding: 1rem 1.25rem;
+            margin-bottom: 0.75rem;
+            border-radius: 12px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .quiz-option:hover { border-color: var(--secondary); }
+        .quiz-option.selected { border-color: var(--primary); background: rgba(99, 102, 241, 0.1); }
+        .quiz-option.correct { border-color: var(--success); background: rgba(34, 197, 94, 0.15); }
+        .quiz-option.incorrect { border-color: var(--danger); background: rgba(239, 68, 68, 0.1); opacity: 0.7; }
+
+        .quiz-option-letter {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .quiz-option.correct .quiz-option-letter { background: var(--success); color: #000; }
+        .quiz-option.incorrect .quiz-option-letter { background: var(--danger); }
+
+        .quiz-feedback {
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            font-weight: 500;
+        }
+
+        .quiz-feedback.correct { background: rgba(34, 197, 94, 0.15); color: var(--success); }
+        .quiz-feedback.incorrect { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+
+        /* Steps Timeline */
+        .steps-timeline {
+            display: flex;
+            justify-content: space-between;
+            margin: 2rem 0;
+            position: relative;
+        }
+
+        .steps-timeline::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 40px;
+            right: 40px;
+            height: 2px;
+            background: #334155;
+        }
+
+        .step-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            transition: all 0.3s;
+        }
+
+        .step-item.completed .step-circle { background: var(--success); color: #000; }
+        .step-item.active .step-circle { background: var(--primary); box-shadow: 0 0 20px rgba(99, 102, 241, 0.5); }
+
+        .step-label {
+            font-size: 0.8rem;
+            color: var(--secondary);
+            text-align: center;
+            max-width: 100px;
+        }
+
+        .step-item.completed .step-label,
+        .step-item.active .step-label { color: var(--text); }
+
+        /* Navigation Footer */
+        .nav-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid #334155;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Comparison Box */
+        .comparison-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .comparison-box {
+            background: rgba(0,0,0,0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 2px solid;
+        }
+
+        .comparison-box.before { border-color: var(--success); }
+        .comparison-box.after { border-color: var(--danger); }
+
+        .comparison-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .comparison-box.before .comparison-title { color: var(--success); }
+        .comparison-box.after .comparison-title { color: var(--danger); }
+
+        /* Real World Example Detail */
+        .rw-example-detail {
+            background: rgba(0,0,0,0.2);
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 1.5rem 0;
+            border: 1px solid #334155;
+        }
+
+        .rw-scenario {
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .rw-scenario-visual {
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .rw-scenario-text {
+            flex: 1.5;
+            min-width: 300px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--secondary);
+            font-size: 0.85rem;
+            border-top: 1px solid #334155;
+            margin-top: 4rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-container { padding: 80px 1rem 2rem; }
+            .module-card { padding: 1.5rem; }
+            .nav-tabs { display: none; }
+            .comparison-container { grid-template-columns: 1fr; }
+            .dag-formula { font-size: 1.5rem; }
+            .dag-formula .node { width: 40px; height: 40px; font-size: 1rem; }
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(6, 182, 212, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(6, 182, 212, 0.6); }
+        }
+
+        .pulse { animation: pulse 2s infinite; }
+        .glow { animation: glow 2s infinite; }
+
+        /* Code Block */
+        .code-block {
+            background: #0f172a;
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+            border: 1px solid #334155;
+        }
+
+        .code-comment { color: #64748b; }
+        .code-keyword { color: var(--accent); }
+        .code-var { color: var(--purple); }
+
+        /* Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 150px;
+            height: 6px;
+            background: #334155;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--primary);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        /* Checkbox Toggle */
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            cursor: pointer;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            inset: 0;
+            background: #334155;
+            border-radius: 13px;
+            transition: 0.3s;
+        }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            left: 3px;
+            top: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background: var(--primary);
+        }
+
+        .toggle-switch input:checked + .toggle-slider::before {
+            transform: translateX(24px);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+
+    <!-- Top Navigation -->
+    <nav class="top-nav">
+        <div class="logo">CausalFlow</div>
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('learn')">📚 Learn</button>
+            <button class="nav-tab" onclick="showTab('examples')">🔬 Examples</button>
+            <button class="nav-tab" onclick="showTab('playground')">🎮 Playground</button>
+            <button class="nav-tab" onclick="showTab('quiz')">✓ Quiz</button>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar-mini">
+                <div class="progress-bar-mini-fill" id="globalProgress" style="width: 0%"></div>
+            </div>
+            <span class="progress-text" id="progressText">0% Complete</span>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <!-- LEARN TAB -->
+        <div id="tab-learn" class="tab-content active">
+            <!-- Module 1: Introduction -->
+            <div class="module-card" id="module-intro">
+                <div class="module-header">
+                    <div class="module-icon" style="background: linear-gradient(135deg, var(--accent), #0891b2);">🎯</div>
+                    <div>
+                        <div class="module-title">What is a Collider?</div>
+                        <div class="module-subtitle">The foundation of understanding selection bias</div>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <p>In causal inference, a <span class="highlight">collider</span> is a variable that is caused by two or more other variables. Think of it as a "meeting point" where multiple causal arrows converge.</p>
+                    
+                    <div class="dag-container">
+                        <div class="dag-formula">
+                            <span class="node node-x">X</span>
+                            <span class="arrow">→</span>
+                            <span class="node node-z glow">Z</span>
+                            <span class="arrow">←</span>
+                            <span class="node node-y">Y</span>
+                        </div>
+                    </div>
+
+                    <p>In this diagram, <span class="highlight">Z is the collider</span>. Variables X and Y both independently influence Z. Importantly, X and Y are <strong>not directly connected</strong> — they have no causal relationship with each other.</p>
+                </div>
+
+                <div class="callout callout-info">
+                    <div class="callout-title">💡 Key Insight</div>
+                    <p>The name "collider" comes from the fact that causal arrows <em>collide</em> at this point, both pointing into the same variable.</p>
+                </div>
+
+                <div class="content-section">
+                    <div class="section-title">Why Does This Matter?</div>
+                    <p>Here's the dangerous part: When you <span class="danger-highlight">condition on a collider</span> (filter your data based on Z, or include Z in a regression), you create a <strong>spurious association</strong> between X and Y — even though they're truly independent!</p>
+                </div>
+
+                <div class="comparison-container">
+                    <div class="comparison-box before">
+                        <div class="comparison-title">✓ Before Conditioning</div>
+                        <p style="font-size: 0.95rem;">X and Y are independent. Knowing X tells you nothing about Y.</p>
+                        <div style="text-align: center; margin-top: 1rem;">
+                            <code style="background: #0f172a; padding: 0.5rem 1rem; border-radius: 6px;">Correlation(X, Y) ≈ 0</code>
+                        </div>
+                    </div>
+                    <div class="comparison-box after">
+                        <div class="comparison-title">✗ After Conditioning on Z</div>
+                        <p style="font-size: 0.95rem;">X and Y appear correlated! This is a statistical illusion.</p>
+                        <div style="text-align: center; margin-top: 1rem;">
+                            <code style="background: #0f172a; padding: 0.5rem 1rem; border-radius: 6px;">Correlation(X, Y | Z) ≠ 0</code>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nav-footer">
+                    <div></div>
+                    <button onclick="scrollToModule('module-mechanism')">Next: The Mechanism →</button>
+                </div>
+            </div>
+
+            <!-- Module 2: The Mechanism -->
+            <div class="module-card" id="module-mechanism">
+                <div class="module-header">
+                    <div class="module-icon" style="background: linear-gradient(135deg, var(--warning), #d97706);">⚙️</div>
+                    <div>
+                        <div class="module-title">The "Explaining Away" Effect</div>
+                        <div class="module-subtitle">Understanding why conditioning creates fake correlations</div>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <p>The mechanism behind collider bias is called <span class="highlight">"explaining away"</span>. When we know the outcome (Z), learning about one cause (X) changes what we believe about the other cause (Y).</p>
+                </div>
+
+                <div class="callout callout-warning">
+                    <div class="callout-title">⚠️ The Core Paradox</div>
+                    <p>If we know that Z happened, and we learn that X was HIGH, then Y must have been LOW (and vice versa). The causes "compete" to explain the effect!</p>
+                </div>
+
+                <div class="interactive-stage">
+                    <div class="stage-header">
+                        <span class="stage-title">🎮 Interactive: The Sprinkler & Rain Example</span>
+                    </div>
+                    <div class="stage-canvas-container">
+                        <canvas id="sprinklerCanvas"></canvas>
+                    </div>
+                    <div class="controls-panel">
+                        <div class="control-group">
+                            <span class="control-label">Condition on Wet Grass:</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="conditionWetGrass" onchange="updateSprinklerSim()">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <button class="btn-sm btn-secondary" onclick="resetSprinklerSim()">↻ Reset</button>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <p><strong>Scenario:</strong> Both sprinklers and rain can make grass wet. They operate independently — rain doesn't cause your neighbor to turn on their sprinkler!</p>
+                    
+                    <p>But if you <em>only look at days when the grass is wet</em>:</p>
+                    <ul style="margin-left: 1.5rem; color: #cbd5e1;">
+                        <li style="margin-bottom: 0.5rem;">If it rained, you might conclude "probably the sprinkler was OFF"</li>
+                        <li style="margin-bottom: 0.5rem;">If the sprinkler was ON, you might conclude "probably it didn't rain"</li>
+                    </ul>
+                    <p>This creates a <span class="danger-highlight">negative correlation</span> between rain and sprinkler use — but only in your filtered sample!</p>
+                </div>
+
+                <div class="nav-footer">
+                    <button class="btn-secondary" onclick="scrollToModule('module-intro')">← Previous</button>
+                    <button onclick="scrollToModule('module-hollywood')">Next: Hollywood Example →</button>
+                </div>
+            </div>
+
+            <!-- Module 3: Hollywood Example -->
+            <div class="module-card" id="module-hollywood">
+                <div class="module-header">
+                    <div class="module-icon" style="background: linear-gradient(135deg, var(--pink), #be185d);">🎬</div>
+                    <div>
+                        <div class="module-title">The Hollywood Paradox</div>
+                        <div class="module-subtitle">Why do beautiful actors seem less talented?</div>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <p>Here's a classic example that demonstrates collider bias in action. Many people observe that extremely attractive celebrities often seem to be less talented actors. Is this real, or a statistical illusion?</p>
+                </div>
+
+                <div class="dag-container">
+                    <div class="dag-formula">
+                        <span class="node node-x">Talent</span>
+                        <span class="arrow">→</span>
+                        <span class="node node-z glow">Fame</span>
+                        <span class="arrow">←</span>
+                        <span class="node node-y">Beauty</span>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <p>In the general population, talent and physical attractiveness are <span class="success-highlight">independent</span> — knowing someone is beautiful tells you nothing about their acting ability.</p>
+                    
+                    <p>But Hollywood operates as a <span class="highlight">selection mechanism</span>. To become famous, you generally need EITHER exceptional talent OR exceptional beauty (or both). This makes <strong>Fame</strong> a collider!</p>
+                </div>
+
+                <div class="interactive-stage">
+                    <div class="stage-header">
+                        <span class="stage-title">📊 Simulation: Talent vs. Beauty in Hollywood</span>
+                    </div>
+                    <div class="stage-canvas-container">
+                        <canvas id="hollywoodCanvas"></canvas>
+                    </div>
+                    <div class="controls-panel">
+                        <div class="toggle-group">
+                            <button class="toggle-btn active" id="btnAllActors" onclick="setHollywoodFilter(false)">All People</button>
+                            <button class="toggle-btn" id="btnFamousOnly" onclick="setHollywoodFilter(true)">Famous Only</button>
+                        </div>
+                        <div class="control-group">
+                            <span class="control-label">Fame Threshold:</span>
+                            <input type="range" id="fameThreshold" min="8" max="18" value="13" onchange="updateHollywoodSim()">
+                            <span id="thresholdValue">13</span>
+                        </div>
+                        <button class="btn-sm btn-secondary" onclick="regenerateHollywoodData()">↻ Regenerate</button>
+                    </div>
+                </div>
+
+                <div class="stats-grid" id="hollywoodStats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="statCorrelation">0.00</div>
+                        <div class="stat-label">Correlation</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statSlope">0.00</div>
+                        <div class="stat-label">Regression Slope</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statN">500</div>
+                        <div class="stat-label">Sample Size</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statBias">NONE</div>
+                        <div class="stat-label">Bias Status</div>
+                    </div>
+                </div>
+
+                <div class="callout callout-danger">
+                    <div class="callout-title">🚨 The Trap</div>
+                    <p>When you filter to "Famous Only," watch the correlation flip negative! This creates the illusion that beauty and talent are inversely related — but only because you're conditioning on the collider (fame).</p>
+                </div>
+
+                <div class="nav-footer">
+                    <button class="btn-secondary" onclick="scrollToModule('module-mechanism')">← Previous</button>
+                    <button onclick="scrollToModule('module-summary')">Next: Key Takeaways →</button>
+                </div>
+            </div>
+
+            <!-- Module 4: Summary -->
+            <div class="module-card" id="module-summary">
+                <div class="module-header">
+                    <div class="module-icon" style="background: linear-gradient(135deg, var(--success), #16a34a);">📋</div>
+                    <div>
+                        <div class="module-title">Key Takeaways</div>
+                        <div class="module-subtitle">What you need to remember about colliders</div>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <div class="callout callout-success">
+                        <div class="callout-title">✓ Rule 1: Identify the Structure</div>
+                        <p>A collider has arrows pointing INTO it: X → Z ← Y. The "parent" variables (X and Y) are independent until you condition on Z.</p>
+                    </div>
+
+                    <div class="callout callout-success">
+                        <div class="callout-title">✓ Rule 2: Don't Condition on Colliders</div>
+                        <p>Avoid controlling for, filtering by, or stratifying on collider variables in your analysis. This opens a "backdoor path" that creates spurious correlations.</p>
+                    </div>
+
+                    <div class="callout callout-success">
+                        <div class="callout-title">✓ Rule 3: Selection ≈ Conditioning</div>
+                        <p>Any selection mechanism that depends on multiple factors creates a collider. This includes: college admissions, job hiring, publication bias, hospital records, and more.</p>
+                    </div>
+
+                    <div class="callout callout-success">
+                        <div class="callout-title">✓ Rule 4: The Direction Matters</div>
+                        <p>Conditioning on a collider creates association. Conditioning on a confounder (common cause) REMOVES spurious association. Know the difference!</p>
+                    </div>
+                </div>
+
+                <div class="code-block">
+                    <span class="code-comment"># Quick reference: DAG patterns</span><br><br>
+                    <span class="code-keyword">Confounder:</span> <span class="code-var">X ← Z → Y</span>  <span class="code-comment"># Z causes both X and Y</span><br>
+                    <span class="code-keyword">Collider:</span>   <span class="code-var">X → Z ← Y</span>  <span class="code-comment"># X and Y both cause Z</span><br>
+                    <span class="code-keyword">Mediator:</span>   <span class="code-var">X → Z → Y</span>  <span class="code-comment"># Z lies on the path from X to Y</span><br><br>
+                    <span class="code-comment"># Conditioning rule:</span><br>
+                    <span class="code-comment"># - Condition on confounders: ✓ Good (removes bias)</span><br>
+                    <span class="code-comment"># - Condition on colliders: ✗ Bad (creates bias)</span><br>
+                    <span class="code-comment"># - Condition on mediators: ⚠ Depends (can block effect)</span>
+                </div>
+
+                <div class="nav-footer">
+                    <button class="btn-secondary" onclick="scrollToModule('module-hollywood')">← Previous</button>
+                    <button class="btn-accent" onclick="showTab('examples')">Explore More Examples →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXAMPLES TAB -->
+        <div id="tab-examples" class="tab-content">
+            <div class="module-card">
+                <div class="module-header">
+                    <div class="module-icon" style="background: linear-gradient(135deg, var(--purple), #7c3aed);">🔬</div>
+                    <div>
+                        <div class="module-title">Real-World Collider Examples</div>
+                        <div class="module-subtitle">Click any example to explore the collider structure</div>
+                    </div>
+                </div>
+
+                <div class="examples-grid" id="examplesGrid">
+                    <div class="example-card" onclick="selectExample(0)">
+                        <div class="example-icon">🎓</div>
+                        <div class="example-title">College Admissions</div>
+                        <div class="example-desc">Why do students with high test scores sometimes have lower GPAs at elite universities?</div>
+                    </div>
+                    <div class="example-card" onclick="selectExample(1)">
+                        <div class="example-icon">🏥</div>
+                        <div class="example-title">Berkson's Paradox</div>
+                        <div class="example-desc">Why do hospitalized patients show unexpected correlations between diseases?</div>
+                    </div>
+                    <div class="example-card" onclick="selectExample(2)">
+                        <div class="example-icon">💼</div>
+                        <div class="example-title">Job Hiring</div>
+                        <div class="example-desc">Why might experience and education appear negatively correlated among hired employees?</div>
+                    </div>
+                    <div class="example-card" onclick="selectExample(3)">
+                        <div class="example-icon">📱</div>
+                        <div class="example-title">Dating Apps</div>
+                        <div class="example-desc">Why do attractive people on dating apps seem to have worse personalities?</div>
+                    </div>
+                    <div class="example-card" onclick="selectExample(4)">
+                        <div class="example-icon">📰</div>
+                        <div class="example-title">Publication Bias</div>
+                        <div class="example-desc">Why do published studies show inflated effect sizes compared to reality?</div>
+                    </div>
+                    <div class="example-card" onclick="selectExample(5)">
+                        <div class="example-icon">⭐</div>
+                        <div class="example-title">Restaurant Reviews</div>
+                        <div class="example-desc">Why do cheap restaurants sometimes have better reviews than expensive ones?</div>
+                    </div>
+                </div>
+
+                <div id="exampleDetail" class="rw-example-detail" style="display: none;">
+                    <!-- Dynamic content here -->
+                </div>
+
+                <div class="interactive-stage" id="exampleSimStage" style="display: none;">
+                    <div class="stage-header">
+                        <span class="stage-title" id="exampleSimTitle">📊 Interactive Simulation</span>
+                    </div>
+                    <div class="stage-canvas-container">
+                        <canvas id="exampleCanvas"></canvas>
+                    </div>
+                    <div class="controls-panel">
+                        <div class="toggle-group">
+                            <button class="toggle-btn active" id="exBtnAll" onclick="setExampleFilter(false)">All Data</button>
+                            <button class="toggle-btn" id="exBtnFiltered" onclick="setExampleFilter(true)">Selected Only</button>
+                        </div>
+                        <button class="btn-sm btn-secondary" onclick="regenerateExampleData()">↻ Regenerate</button>
+                    </div>
+                </div>
+
+                <div class="stats-grid" id="exampleStats" style="display: none;">
+                    <div class="stat-card">
+                        <div class="stat-value" id="exStatCorr">0.00</div>
+                        <div class="stat-label">Correlation</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="exStatN">0</div>
+                        <div class="stat-label">Sample Size</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="exStatBias">—</div>
+                        <div class="stat-label">Bias Status</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PLAYGROUND TAB -->
+        <div id="tab-playground" class="tab-content">
+            <div class="module-card">
+                <div class="module-header">
+                    <div class="module-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">🎮</div>
+                    <div>
+                        <div class="module-title">Collider Playground</div>
+                        <div class="module-subtitle">Build your own collider scenario and see bias in action</div>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <p>Customize the parameters below to create your own collider scenario. Watch how conditioning on the collider variable creates spurious correlations between truly independent variables.</p>
+                </div>
+
+                <div class="interactive-stage">
+                    <div class="stage-header">
+                        <span class="stage-title">📊 Custom Collider Simulation</span>
+                    </div>
+                    <div class="stage-canvas-container">
+                        <canvas id="playgroundCanvas"></canvas>
+                    </div>
+                    <div class="controls-panel" style="flex-wrap: wrap;">
+                        <div class="control-group">
+                            <span class="control-label">Sample Size:</span>
+                            <input type="range" id="pgSampleSize" min="100" max="1000" value="500" onchange="updatePlayground()">
+                            <span id="pgSampleSizeValue">500</span>
+                        </div>
+                        <div class="control-group">
+                            <span class="control-label">X Weight on Z:</span>
+                            <input type="range" id="pgWeightX" min="0" max="20" value="10" onchange="updatePlayground()">
+                            <span id="pgWeightXValue">1.0</span>
+                        </div>
+                        <div class="control-group">
+                            <span class="control-label">Y Weight on Z:</span>
+                            <input type="range" id="pgWeightY" min="0" max="20" value="10" onchange="updatePlayground()">
+                            <span id="pgWeightYValue">1.0</span>
+                        </div>
+                    </div>
+                    <div class="controls-panel">
+                        <div class="control-group">
+                            <span class="control-label">Selection Threshold:</span>
+                            <input type="range" id="pgThreshold" min="0" max="100" value="50" onchange="updatePlayground()">
+                            <span id="pgThresholdValue">50%</span>
+                        </div>
+                        <div class="toggle-group">
+                            <button class="toggle-btn active" id="pgBtnAll" onclick="setPlaygroundFilter(false)">All Data</button>
+                            <button class="toggle-btn" id="pgBtnFiltered" onclick="setPlaygroundFilter(true)">Selected (Z > threshold)</button>
+                        </div>
+                        <button class="btn-sm btn-secondary" onclick="regeneratePlayground()">↻ Regenerate</button>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="pgStatCorr">0.00</div>
+                        <div class="stat-label">Correlation (X, Y)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="pgStatSlope">0.00</div>
+                        <div class="stat-label">Regression Slope</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="pgStatN">500</div>
+                        <div class="stat-label">Visible Points</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="pgStatBias">NONE</div>
+                        <div class="stat-label">Collider Bias</div>
+                    </div>
+                </div>
+
+                <div class="callout callout-info">
+                    <div class="callout-title">💡 Experiment Ideas</div>
+                    <p>Try adjusting the weights to see how the strength of each causal path affects the induced bias. Set one weight to zero and notice how the bias disappears for that dimension!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- QUIZ TAB -->
+        <div id="tab-quiz" class="tab-content">
+            <div class="module-card">
+                <div class="module-header">
+                    <div class="module-icon" style="background: linear-gradient(135deg, var(--success), #16a34a);">✓</div>
+                    <div>
+                        <div class="module-title">Test Your Knowledge</div>
+                        <div class="module-subtitle">Complete the quiz to verify your understanding</div>
+                    </div>
+                </div>
+
+                <div class="steps-timeline">
+                    <div class="step-item" id="quizStep1">
+                        <div class="step-circle">1</div>
+                        <div class="step-label">Identification</div>
+                    </div>
+                    <div class="step-item" id="quizStep2">
+                        <div class="step-circle">2</div>
+                        <div class="step-label">Mechanism</div>
+                    </div>
+                    <div class="step-item" id="quizStep3">
+                        <div class="step-circle">3</div>
+                        <div class="step-label">Real World</div>
+                    </div>
+                    <div class="step-item" id="quizStep4">
+                        <div class="step-circle">4</div>
+                        <div class="step-label">Analysis</div>
+                    </div>
+                    <div class="step-item" id="quizStep5">
+                        <div class="step-circle">5</div>
+                        <div class="step-label">Advanced</div>
+                    </div>
+                </div>
+
+                <div class="quiz-container" id="quizContainer">
+                    <!-- Dynamic quiz content -->
+                </div>
+
+                <div class="nav-footer">
+                    <button class="btn-secondary" id="quizPrevBtn" onclick="prevQuizQuestion()" style="visibility: hidden;">← Previous</button>
+                    <button id="quizNextBtn" onclick="nextQuizQuestion()">Next Question →</button>
+                </div>
+
+                <div id="quizResults" style="display: none; text-align: center; padding: 3rem;">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🎉</div>
+                    <h2 style="font-size: 2rem; margin-bottom: 1rem;">Quiz Complete!</h2>
+                    <div style="font-size: 1.5rem; margin-bottom: 2rem;">
+                        Your Score: <span id="quizScore" style="color: var(--accent); font-weight: bold;">0/5</span>
+                    </div>
+                    <button onclick="resetQuiz()">Try Again</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 Accelerate Solutions, LLC. All Rights Reserved.</p>
+        <p style="margin-top: 0.5rem;">CausalFlow Educational Tools — Understanding Causality Through Visualization</p>
+    </footer>
+
+    <script>
+        // ============================================
+        // GLOBAL STATE
+        // ============================================
+        const state = {
+            currentTab: 'learn',
+            progress: {
+                learn: [false, false, false, false],
+                examples: 0,
+                quiz: { current: 0, answers: [], score: 0 }
+            },
+            hollywood: {
+                data: [],
+                filtered: false,
+                threshold: 13
+            },
+            sprinkler: {
+                data: [],
+                conditioned: false
+            },
+            example: {
+                selected: null,
+                data: [],
+                filtered: false
+            },
+            playground: {
+                data: [],
+                filtered: false,
+                sampleSize: 500,
+                weightX: 1.0,
+                weightY: 1.0,
+                threshold: 50
+            }
+        };
+
+        // ============================================
+        // EXAMPLE DEFINITIONS
+        // ============================================
+        const examples = [
+            {
+                id: 'college',
+                title: 'College Admissions',
+                icon: '🎓',
+                xLabel: 'Test Scores',
+                yLabel: 'Interview Performance',
+                zLabel: 'Admission',
+                description: `
+                    <h3 style="color: var(--accent); margin-bottom: 1rem;">The College Admissions Paradox</h3>
+                    <p>Elite universities admit students based on a combination of factors: standardized test scores, interview performance, extracurriculars, and more.</p>
+                    <p>In the general applicant pool, test scores and interview skills are <span class="success-highlight">independent</span>. However, among admitted students, these factors appear <span class="danger-highlight">negatively correlated</span>.</p>
+                    <p><strong>Why?</strong> A student with exceptional test scores might be admitted despite a mediocre interview. Conversely, a student with amazing interpersonal skills might be admitted with lower test scores. The admission decision acts as a collider!</p>
+                `,
+                dag: 'Test Scores → Admission ← Interview'
+            },
+            {
+                id: 'hospital',
+                title: "Berkson's Paradox",
+                icon: '🏥',
+                xLabel: 'Disease A Severity',
+                yLabel: 'Disease B Severity',
+                zLabel: 'Hospitalization',
+                description: `
+                    <h3 style="color: var(--accent); margin-bottom: 1rem;">Berkson's Paradox in Healthcare</h3>
+                    <p>Named after statistician Joseph Berkson, this paradox appears when studying patients in hospitals.</p>
+                    <p>Consider two unrelated diseases (A and B). In the general population, they're <span class="success-highlight">independent</span>. But among hospitalized patients, they appear <span class="danger-highlight">negatively correlated</span>!</p>
+                    <p><strong>Why?</strong> People get hospitalized if they have severe Disease A, severe Disease B, or both. If a hospitalized patient has mild Disease A, they probably have severe Disease B (otherwise, why are they hospitalized?). The hospitalization criterion creates the collider.</p>
+                `,
+                dag: 'Disease A → Hospitalization ← Disease B'
+            },
+            {
+                id: 'hiring',
+                title: 'Job Hiring',
+                icon: '💼',
+                xLabel: 'Years of Experience',
+                yLabel: 'Education Level',
+                zLabel: 'Hired',
+                description: `
+                    <h3 style="color: var(--accent); margin-bottom: 1rem;">The Hiring Paradox</h3>
+                    <p>Companies often hire candidates based on either extensive experience OR impressive educational credentials.</p>
+                    <p>In the job market, experience and education are <span class="success-highlight">independent</span> (or even positively correlated — educated people tend to have good jobs). But among hired employees at a company, they may appear <span class="danger-highlight">negatively correlated</span>.</p>
+                    <p><strong>Why?</strong> Someone with a PhD might be hired despite limited industry experience. Someone with 20 years of experience might be hired without an advanced degree. The hiring decision is the collider.</p>
+                `,
+                dag: 'Experience → Hired ← Education'
+            },
+            {
+                id: 'dating',
+                title: 'Dating Apps',
+                icon: '📱',
+                xLabel: 'Physical Attractiveness',
+                yLabel: 'Personality',
+                zLabel: 'Got Matched',
+                description: `
+                    <h3 style="color: var(--accent); margin-bottom: 1rem;">The Dating App Paradox</h3>
+                    <p>On dating apps, you might notice that very attractive people seem to have worse personalities. Is this real?</p>
+                    <p>In the general population, attractiveness and personality are <span class="success-highlight">independent</span>. But among people you match with, they appear <span class="danger-highlight">negatively correlated</span>.</p>
+                    <p><strong>Why?</strong> You swipe right on people who are either very attractive OR have great bio/personality indicators. Getting a match acts as a collider, creating the illusion that hot people have bad personalities!</p>
+                `,
+                dag: 'Attractiveness → Match ← Personality'
+            },
+            {
+                id: 'publication',
+                title: 'Publication Bias',
+                icon: '📰',
+                xLabel: 'True Effect Size',
+                yLabel: 'Statistical Noise',
+                zLabel: 'Published',
+                description: `
+                    <h3 style="color: var(--accent); margin-bottom: 1rem;">Publication Bias in Science</h3>
+                    <p>Scientific journals preferentially publish "significant" results. This creates a subtle collider problem.</p>
+                    <p>Studies with large true effects AND studies with favorable random noise both get published. Among published studies, true effect size and noise appear <span class="danger-highlight">negatively correlated</span>.</p>
+                    <p><strong>Why?</strong> A study with a small true effect needs lucky noise to cross the significance threshold. Studies with large effects can afford unlucky noise. Publication acts as the collider, leading to inflated effect estimates in the literature.</p>
+                `,
+                dag: 'True Effect → Published ← Statistical Noise'
+            },
+            {
+                id: 'restaurants',
+                title: 'Restaurant Reviews',
+                icon: '⭐',
+                xLabel: 'Food Quality',
+                yLabel: 'Value for Money',
+                zLabel: 'High Rating',
+                description: `
+                    <h3 style="color: var(--accent); margin-bottom: 1rem;">The Restaurant Review Paradox</h3>
+                    <p>On review sites, cheap restaurants often have ratings comparable to expensive fine dining. Does this mean expensive restaurants aren't worth it?</p>
+                    <p>Reviewers give high ratings for EITHER excellent food OR great value. Among highly-rated restaurants, food quality and value appear <span class="danger-highlight">negatively correlated</span>.</p>
+                    <p><strong>Why?</strong> A cheap taco truck gets 5 stars for incredible value. An expensive steakhouse gets 5 stars for exceptional quality. The rating itself is the collider — it doesn't mean cheap food is objectively better!</p>
+                `,
+                dag: 'Quality → High Rating ← Value'
+            }
+        ];
+
+        // ============================================
+        // QUIZ QUESTIONS
+        // ============================================
+        const quizQuestions = [
+            {
+                question: "Which of the following is a collider structure?",
+                options: [
+                    "A → B → C (A causes B, B causes C)",
+                    "A ← B → C (B causes both A and C)",
+                    "A → B ← C (Both A and C cause B)",
+                    "A → B ↔ C (A causes B, B and C are correlated)"
+                ],
+                correct: 2,
+                explanation: "A collider has arrows pointing INTO it from multiple sources. In A → B ← C, both A and C cause B, making B the collider."
+            },
+            {
+                question: "What happens when you condition on (control for) a collider?",
+                options: [
+                    "It removes confounding bias",
+                    "It creates a spurious association between the parent variables",
+                    "It has no statistical effect",
+                    "It strengthens the true causal effect"
+                ],
+                correct: 1,
+                explanation: "Conditioning on a collider 'opens' a path between its parent variables, creating a spurious (fake) correlation where none exists in reality."
+            },
+            {
+                question: "In the hospital scenario, Disease A and Disease B are independent in the general population. Among hospitalized patients, they appear negatively correlated. Why?",
+                options: [
+                    "Hospitals cause diseases to become correlated",
+                    "Being hospitalized is a collider caused by both diseases",
+                    "The doctors misdiagnose patients",
+                    "Disease A actually prevents Disease B"
+                ],
+                correct: 1,
+                explanation: "Hospitalization is a collider because having EITHER severe disease can cause hospitalization. Conditioning on 'hospitalized patients' opens a spurious path between the diseases."
+            },
+            {
+                question: "You're analyzing company data and find that among employees, education and experience are negatively correlated. What's the most likely explanation?",
+                options: [
+                    "Education actually reduces work experience",
+                    "Experienced people don't value education",
+                    "Hiring decisions act as a collider",
+                    "The data must contain errors"
+                ],
+                correct: 2,
+                explanation: "If the company hires people with either high education OR high experience, the hiring decision is a collider. Conditioning on 'hired employees' creates the negative correlation."
+            },
+            {
+                question: "How can you avoid collider bias in your analysis?",
+                options: [
+                    "Always include as many control variables as possible",
+                    "Draw a causal diagram and avoid conditioning on colliders",
+                    "Use larger sample sizes",
+                    "Only analyze experimental data"
+                ],
+                correct: 1,
+                explanation: "The key is to draw a causal diagram (DAG) first, identify which variables are colliders, and avoid conditioning on them. More controls isn't always better!"
+            }
+        ];
+
+        // ============================================
+        // TAB NAVIGATION
+        // ============================================
+        function showTab(tabName) {
+            state.currentTab = tabName;
+            
+            // Update nav tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.textContent.toLowerCase().includes(tabName)) {
+                    tab.classList.add('active');
+                }
+            });
+
+            // Show/hide content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+
+            // Initialize tab-specific content
+            if (tabName === 'learn') {
+                initHollywoodSim();
+                initSprinklerSim();
+            } else if (tabName === 'playground') {
+                initPlayground();
+            } else if (tabName === 'quiz') {
+                if (state.progress.quiz.current === 0 && state.progress.quiz.answers.length === 0) {
+                    renderQuizQuestion();
+                }
+            }
+
+            updateProgress();
+        }
+
+        // ============================================
+        // PROGRESS TRACKING
+        // ============================================
+        function updateProgress() {
+            let total = 0;
+            let completed = 0;
+
+            // Learn modules
+            total += 4;
+            completed += state.progress.learn.filter(x => x).length;
+
+            // Examples viewed
+            total += 6;
+            completed += state.progress.examples;
+
+            // Quiz
+            total += 5;
+            completed += state.progress.quiz.score;
+
+            const percent = Math.round((completed / total) * 100);
+            document.getElementById('globalProgress').style.width = percent + '%';
+            document.getElementById('progressText').textContent = percent + '% Complete';
+        }
+
+        function scrollToModule(moduleId) {
+            const module = document.getElementById(moduleId);
+            if (module) {
+                module.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                
+                // Mark as viewed
+                const moduleIndex = ['module-intro', 'module-mechanism', 'module-hollywood', 'module-summary'].indexOf(moduleId);
+                if (moduleIndex >= 0) {
+                    state.progress.learn[moduleIndex] = true;
+                    updateProgress();
+                }
+            }
+        }
+
+        // ============================================
+        // SPRINKLER SIMULATION
+        // ============================================
+        function initSprinklerSim() {
+            generateSprinklerData();
+            drawSprinklerSim();
+        }
+
+        function generateSprinklerData() {
+            state.sprinkler.data = [];
+            for (let i = 0; i < 200; i++) {
+                const rain = Math.random() > 0.7 ? 1 : 0;
+                const sprinkler = Math.random() > 0.6 ? 1 : 0;
+                const wetGrass = (rain || sprinkler) ? 1 : 0;
+                state.sprinkler.data.push({ rain, sprinkler, wetGrass });
+            }
+        }
+
+        function updateSprinklerSim() {
+            state.sprinkler.conditioned = document.getElementById('conditionWetGrass').checked;
+            drawSprinklerSim();
+        }
+
+        function resetSprinklerSim() {
+            document.getElementById('conditionWetGrass').checked = false;
+            state.sprinkler.conditioned = false;
+            generateSprinklerData();
+            drawSprinklerSim();
+        }
+
+        function drawSprinklerSim() {
+            const canvas = document.getElementById('sprinklerCanvas');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            
+            const w = canvas.width;
+            const h = canvas.height;
+            
+            ctx.clearRect(0, 0, w, h);
+            
+            // Filter data if conditioned
+            let data = state.sprinkler.data;
+            if (state.sprinkler.conditioned) {
+                data = data.filter(d => d.wetGrass === 1);
+            }
+
+            // Calculate correlation
+            let sumR = 0, sumS = 0, sumRS = 0, sumRR = 0, sumSS = 0, n = data.length;
+            data.forEach(d => {
+                sumR += d.rain;
+                sumS += d.sprinkler;
+                sumRS += d.rain * d.sprinkler;
+                sumRR += d.rain * d.rain;
+                sumSS += d.sprinkler * d.sprinkler;
+            });
+            
+            const correlation = n > 1 ? 
+                (n * sumRS - sumR * sumS) / Math.sqrt((n * sumRR - sumR * sumR) * (n * sumSS - sumS * sumS)) : 0;
+
+            // Draw DAG
+            const nodeRadius = 35;
+            
+            // Rain node (top left)
+            const rainX = w * 0.25;
+            const rainY = h * 0.25;
+            
+            // Sprinkler node (top right)
+            const sprinklerX = w * 0.75;
+            const sprinklerY = h * 0.25;
+            
+            // Wet grass node (bottom center)
+            const wetX = w * 0.5;
+            const wetY = h * 0.7;
+
+            // Draw arrows
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 3;
+            drawArrow(ctx, rainX + 20, rainY + 30, wetX - 20, wetY - 30);
+            drawArrow(ctx, sprinklerX - 20, sprinklerY + 30, wetX + 20, wetY - 30);
+
+            // Draw conditioning box if active
+            if (state.sprinkler.conditioned) {
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([8, 4]);
+                ctx.strokeRect(wetX - 55, wetY - 55, 110, 110);
+                ctx.setLineDash([]);
+
+                // Draw spurious correlation line
+                ctx.beginPath();
+                ctx.moveTo(rainX + nodeRadius, rainY);
+                ctx.lineTo(sprinklerX - nodeRadius, sprinklerY);
+                ctx.strokeStyle = '#ef4444';
+                ctx.setLineDash([5, 5]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Draw nodes
+            drawCircleNode(ctx, rainX, rainY, nodeRadius, '🌧️', 'Rain', '#3b82f6');
+            drawCircleNode(ctx, sprinklerX, sprinklerY, nodeRadius, '💦', 'Sprinkler', '#8b5cf6');
+            drawCircleNode(ctx, wetX, wetY, nodeRadius, '🌿', 'Wet Grass', state.sprinkler.conditioned ? '#ef4444' : '#06b6d4');
+
+            // Stats
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 14px system-ui';
+            ctx.textAlign = 'center';
+            
+            const corrColor = Math.abs(correlation) < 0.1 ? '#22c55e' : '#ef4444';
+            ctx.fillStyle = corrColor;
+            ctx.fillText(`Correlation: ${correlation.toFixed(2)}`, w / 2, h - 20);
+            
+            if (state.sprinkler.conditioned) {
+                ctx.fillStyle = '#ef4444';
+                ctx.fillText('⚠️ Conditioning on Wet Grass!', w / 2, 30);
+            }
+        }
+
+        function drawCircleNode(ctx, x, y, r, emoji, label, color) {
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+            
+            ctx.font = '24px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(emoji, x, y - 5);
+            
+            ctx.font = 'bold 11px system-ui';
+            ctx.fillStyle = '#fff';
+            ctx.fillText(label, x, y + 18);
+        }
+
+        function drawArrow(ctx, fromX, fromY, toX, toY) {
+            const headLen = 10;
+            const angle = Math.atan2(toY - fromY, toX - fromX);
+            
+            ctx.beginPath();
+            ctx.moveTo(fromX, fromY);
+            ctx.lineTo(toX, toY);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(toX, toY);
+            ctx.lineTo(toX - headLen * Math.cos(angle - Math.PI / 6), toY - headLen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(toX - headLen * Math.cos(angle + Math.PI / 6), toY - headLen * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fillStyle = ctx.strokeStyle;
+            ctx.fill();
+        }
+
+        // ============================================
+        // HOLLYWOOD SIMULATION
+        // ============================================
+        function initHollywoodSim() {
+            if (state.hollywood.data.length === 0) {
+                generateHollywoodData();
+            }
+            drawHollywoodSim();
+        }
+
+        function generateHollywoodData() {
+            state.hollywood.data = [];
+            for (let i = 0; i < 500; i++) {
+                const talent = Math.random() * 10;
+                const beauty = Math.random() * 10;
+                const fame = talent + beauty + (Math.random() * 4 - 2);
+                state.hollywood.data.push({ x: talent, y: beauty, z: fame });
+            }
+        }
+
+        function regenerateHollywoodData() {
+            generateHollywoodData();
+            drawHollywoodSim();
+        }
+
+        function setHollywoodFilter(filtered) {
+            state.hollywood.filtered = filtered;
+            document.getElementById('btnAllActors').classList.toggle('active', !filtered);
+            document.getElementById('btnFamousOnly').classList.toggle('active', filtered);
+            drawHollywoodSim();
+        }
+
+        function updateHollywoodSim() {
+            const slider = document.getElementById('fameThreshold');
+            state.hollywood.threshold = parseInt(slider.value);
+            document.getElementById('thresholdValue').textContent = state.hollywood.threshold;
+            drawHollywoodSim();
+        }
+
+        function drawHollywoodSim() {
+            const canvas = document.getElementById('hollywoodCanvas');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            
+            const w = canvas.width;
+            const h = canvas.height;
+            const padding = { top: 40, right: 30, bottom: 50, left: 60 };
+            const plotW = w - padding.left - padding.right;
+            const plotH = h - padding.top - padding.bottom;
+            
+            ctx.clearRect(0, 0, w, h);
+            
+            // Draw axes
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padding.left, h - padding.bottom);
+            ctx.lineTo(w - padding.right, h - padding.bottom);
+            ctx.moveTo(padding.left, h - padding.bottom);
+            ctx.lineTo(padding.left, padding.top);
+            ctx.stroke();
+            
+            // Axis labels
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '13px system-ui';
+            ctx.textAlign = 'center';
+            ctx.fillText('Talent', w / 2, h - 10);
+            
+            ctx.save();
+            ctx.translate(20, h / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText('Attractiveness', 0, 0);
+            ctx.restore();
+
+            // Calculate stats for visible points
+            let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0, sumYY = 0, n = 0;
+            const visiblePoints = [];
+            
+            state.hollywood.data.forEach(p => {
+                const isFamous = p.z > state.hollywood.threshold;
+                const isVisible = state.hollywood.filtered ? isFamous : true;
+                
+                if (isVisible) {
+                    sumX += p.x;
+                    sumY += p.y;
+                    sumXY += p.x * p.y;
+                    sumXX += p.x * p.x;
+                    sumYY += p.y * p.y;
+                    n++;
+                    visiblePoints.push({ ...p, isFamous });
+                }
+            });
+
+            // Draw all points (faded if filtered)
+            state.hollywood.data.forEach(p => {
+                const px = padding.left + (p.x / 10) * plotW;
+                const py = h - padding.bottom - (p.y / 10) * plotH;
+                const isFamous = p.z > state.hollywood.threshold;
+                const isVisible = state.hollywood.filtered ? isFamous : true;
+                
+                ctx.beginPath();
+                ctx.arc(px, py, isVisible ? 5 : 3, 0, Math.PI * 2);
+                
+                if (isVisible) {
+                    ctx.fillStyle = isFamous ? '#06b6d4' : '#64748b';
+                } else {
+                    ctx.fillStyle = 'rgba(51, 65, 85, 0.2)';
+                }
+                ctx.fill();
+            });
+
+            // Calculate and draw regression line
+            if (n > 1) {
+                const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+                const intercept = (sumY - slope * sumX) / n;
+                const correlation = (n * sumXY - sumX * sumY) / 
+                    Math.sqrt((n * sumXX - sumX * sumX) * (n * sumYY - sumY * sumY));
+
+                // Draw regression line
+                const x1 = 0, y1 = slope * x1 + intercept;
+                const x2 = 10, y2 = slope * x2 + intercept;
+                
+                const px1 = padding.left + (x1 / 10) * plotW;
+                const py1 = h - padding.bottom - (Math.max(0, Math.min(10, y1)) / 10) * plotH;
+                const px2 = padding.left + (x2 / 10) * plotW;
+                const py2 = h - padding.bottom - (Math.max(0, Math.min(10, y2)) / 10) * plotH;
+                
+                ctx.beginPath();
+                ctx.moveTo(px1, py1);
+                ctx.lineTo(px2, py2);
+                ctx.strokeStyle = state.hollywood.filtered ? '#ef4444' : '#22c55e';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // Update stats
+                document.getElementById('statCorrelation').textContent = correlation.toFixed(3);
+                document.getElementById('statCorrelation').className = 'stat-value ' + 
+                    (Math.abs(correlation) < 0.1 ? 'neutral' : (correlation < 0 ? 'negative' : 'positive'));
+                
+                document.getElementById('statSlope').textContent = slope.toFixed(3);
+                document.getElementById('statSlope').className = 'stat-value ' + 
+                    (Math.abs(slope) < 0.05 ? 'neutral' : (slope < 0 ? 'negative' : 'positive'));
+                
+                document.getElementById('statN').textContent = n;
+                
+                const biasEl = document.getElementById('statBias');
+                if (state.hollywood.filtered && correlation < -0.1) {
+                    biasEl.textContent = 'DETECTED';
+                    biasEl.className = 'stat-value negative';
+                } else {
+                    biasEl.textContent = 'NONE';
+                    biasEl.className = 'stat-value positive';
+                }
+            }
+
+            // Legend
+            ctx.font = '12px system-ui';
+            ctx.fillStyle = '#06b6d4';
+            ctx.fillRect(w - 120, 15, 12, 12);
+            ctx.fillStyle = '#94a3b8';
+            ctx.textAlign = 'left';
+            ctx.fillText('Famous', w - 100, 25);
+            
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(w - 120, 35, 12, 12);
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText('Not Famous', w - 100, 45);
+        }
+
+        // ============================================
+        // EXAMPLES TAB
+        // ============================================
+        function selectExample(index) {
+            state.example.selected = index;
+            state.example.filtered = false;
+            
+            // Update card styles
+            document.querySelectorAll('.example-card').forEach((card, i) => {
+                card.classList.toggle('active', i === index);
+            });
+
+            // Show detail
+            const ex = examples[index];
+            document.getElementById('exampleDetail').style.display = 'block';
+            document.getElementById('exampleDetail').innerHTML = ex.description;
+            
+            // Show simulation
+            document.getElementById('exampleSimStage').style.display = 'block';
+            document.getElementById('exampleSimTitle').textContent = `📊 ${ex.title} Simulation`;
+            document.getElementById('exampleStats').style.display = 'grid';
+            
+            // Reset toggle
+            document.getElementById('exBtnAll').classList.add('active');
+            document.getElementById('exBtnFiltered').classList.remove('active');
+
+            // Generate and draw
+            generateExampleData(index);
+            drawExampleSim();
+
+            // Track progress
+            if (!state.progress.examples) state.progress.examples = 0;
+            state.progress.examples = Math.min(6, state.progress.examples + 1);
+            updateProgress();
+        }
+
+        function generateExampleData(index) {
+            state.example.data = [];
+            for (let i = 0; i < 400; i++) {
+                const x = Math.random() * 10;
+                const y = Math.random() * 10;
+                const z = x + y + (Math.random() * 4 - 2);
+                state.example.data.push({ x, y, z });
+            }
+        }
+
+        function regenerateExampleData() {
+            if (state.example.selected !== null) {
+                generateExampleData(state.example.selected);
+                drawExampleSim();
+            }
+        }
+
+        function setExampleFilter(filtered) {
+            state.example.filtered = filtered;
+            document.getElementById('exBtnAll').classList.toggle('active', !filtered);
+            document.getElementById('exBtnFiltered').classList.toggle('active', filtered);
+            drawExampleSim();
+        }
+
+        function drawExampleSim() {
+            const canvas = document.getElementById('exampleCanvas');
+            if (!canvas || state.example.selected === null) return;
+            
+            const ex = examples[state.example.selected];
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            
+            const w = canvas.width;
+            const h = canvas.height;
+            const padding = { top: 40, right: 30, bottom: 50, left: 70 };
+            const plotW = w - padding.left - padding.right;
+            const plotH = h - padding.top - padding.bottom;
+            
+            ctx.clearRect(0, 0, w, h);
+            
+            // Draw axes
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padding.left, h - padding.bottom);
+            ctx.lineTo(w - padding.right, h - padding.bottom);
+            ctx.moveTo(padding.left, h - padding.bottom);
+            ctx.lineTo(padding.left, padding.top);
+            ctx.stroke();
+            
+            // Axis labels
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '12px system-ui';
+            ctx.textAlign = 'center';
+            ctx.fillText(ex.xLabel, w / 2, h - 10);
+            
+            ctx.save();
+            ctx.translate(15, h / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText(ex.yLabel, 0, 0);
+            ctx.restore();
+
+            // Calculate stats
+            const threshold = 12;
+            let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0, sumYY = 0, n = 0;
+            
+            state.example.data.forEach(p => {
+                const selected = p.z > threshold;
+                const isVisible = state.example.filtered ? selected : true;
+                
+                if (isVisible) {
+                    sumX += p.x;
+                    sumY += p.y;
+                    sumXY += p.x * p.y;
+                    sumXX += p.x * p.x;
+                    sumYY += p.y * p.y;
+                    n++;
+                }
+            });
+
+            // Draw points
+            state.example.data.forEach(p => {
+                const px = padding.left + (p.x / 10) * plotW;
+                const py = h - padding.bottom - (p.y / 10) * plotH;
+                const selected = p.z > threshold;
+                const isVisible = state.example.filtered ? selected : true;
+                
+                ctx.beginPath();
+                ctx.arc(px, py, isVisible ? 5 : 3, 0, Math.PI * 2);
+                
+                if (isVisible) {
+                    ctx.fillStyle = selected ? '#06b6d4' : '#64748b';
+                } else {
+                    ctx.fillStyle = 'rgba(51, 65, 85, 0.2)';
+                }
+                ctx.fill();
+            });
+
+            // Regression line
+            if (n > 1) {
+                const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+                const intercept = (sumY - slope * sumX) / n;
+                const correlation = (n * sumXY - sumX * sumY) / 
+                    Math.sqrt((n * sumXX - sumX * sumX) * (n * sumYY - sumY * sumY));
+
+                const x1 = 0, y1 = slope * x1 + intercept;
+                const x2 = 10, y2 = slope * x2 + intercept;
+                
+                const px1 = padding.left + (x1 / 10) * plotW;
+                const py1 = h - padding.bottom - (Math.max(0, Math.min(10, y1)) / 10) * plotH;
+                const px2 = padding.left + (x2 / 10) * plotW;
+                const py2 = h - padding.bottom - (Math.max(0, Math.min(10, y2)) / 10) * plotH;
+                
+                ctx.beginPath();
+                ctx.moveTo(px1, py1);
+                ctx.lineTo(px2, py2);
+                ctx.strokeStyle = state.example.filtered ? '#ef4444' : '#22c55e';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // Update stats
+                document.getElementById('exStatCorr').textContent = correlation.toFixed(3);
+                document.getElementById('exStatCorr').className = 'stat-value ' + 
+                    (Math.abs(correlation) < 0.1 ? 'neutral' : (correlation < 0 ? 'negative' : 'positive'));
+                
+                document.getElementById('exStatN').textContent = n;
+                
+                const biasEl = document.getElementById('exStatBias');
+                if (state.example.filtered && correlation < -0.1) {
+                    biasEl.textContent = 'BIASED';
+                    biasEl.className = 'stat-value negative';
+                } else {
+                    biasEl.textContent = 'UNBIASED';
+                    biasEl.className = 'stat-value positive';
+                }
+            }
+        }
+
+        // ============================================
+        // PLAYGROUND
+        // ============================================
+        function initPlayground() {
+            regeneratePlayground();
+        }
+
+        function regeneratePlayground() {
+            const n = state.playground.sampleSize;
+            state.playground.data = [];
+            
+            for (let i = 0; i < n; i++) {
+                const x = Math.random() * 10;
+                const y = Math.random() * 10;
+                const z = (x * state.playground.weightX) + (y * state.playground.weightY) + (Math.random() * 4 - 2);
+                state.playground.data.push({ x, y, z });
+            }
+            
+            drawPlaygroundSim();
+        }
+
+        function updatePlayground() {
+            state.playground.sampleSize = parseInt(document.getElementById('pgSampleSize').value);
+            state.playground.weightX = parseInt(document.getElementById('pgWeightX').value) / 10;
+            state.playground.weightY = parseInt(document.getElementById('pgWeightY').value) / 10;
+            state.playground.threshold = parseInt(document.getElementById('pgThreshold').value);
+            
+            document.getElementById('pgSampleSizeValue').textContent = state.playground.sampleSize;
+            document.getElementById('pgWeightXValue').textContent = state.playground.weightX.toFixed(1);
+            document.getElementById('pgWeightYValue').textContent = state.playground.weightY.toFixed(1);
+            document.getElementById('pgThresholdValue').textContent = state.playground.threshold + '%';
+            
+            regeneratePlayground();
+        }
+
+        function setPlaygroundFilter(filtered) {
+            state.playground.filtered = filtered;
+            document.getElementById('pgBtnAll').classList.toggle('active', !filtered);
+            document.getElementById('pgBtnFiltered').classList.toggle('active', filtered);
+            drawPlaygroundSim();
+        }
+
+        function drawPlaygroundSim() {
+            const canvas = document.getElementById('playgroundCanvas');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            
+            const w = canvas.width;
+            const h = canvas.height;
+            const padding = { top: 40, right: 30, bottom: 50, left: 60 };
+            const plotW = w - padding.left - padding.right;
+            const plotH = h - padding.top - padding.bottom;
+            
+            ctx.clearRect(0, 0, w, h);
+            
+            // Draw axes
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padding.left, h - padding.bottom);
+            ctx.lineTo(w - padding.right, h - padding.bottom);
+            ctx.moveTo(padding.left, h - padding.bottom);
+            ctx.lineTo(padding.left, padding.top);
+            ctx.stroke();
+            
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '13px system-ui';
+            ctx.textAlign = 'center';
+            ctx.fillText('Variable X', w / 2, h - 10);
+            
+            ctx.save();
+            ctx.translate(20, h / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText('Variable Y', 0, 0);
+            ctx.restore();
+
+            // Calculate threshold value
+            const allZ = state.playground.data.map(p => p.z).sort((a, b) => a - b);
+            const thresholdIndex = Math.floor(allZ.length * (state.playground.threshold / 100));
+            const thresholdValue = allZ[thresholdIndex] || 0;
+
+            // Calculate stats
+            let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0, sumYY = 0, n = 0;
+            
+            state.playground.data.forEach(p => {
+                const selected = p.z > thresholdValue;
+                const isVisible = state.playground.filtered ? selected : true;
+                
+                if (isVisible) {
+                    sumX += p.x;
+                    sumY += p.y;
+                    sumXY += p.x * p.y;
+                    sumXX += p.x * p.x;
+                    sumYY += p.y * p.y;
+                    n++;
+                }
+            });
+
+            // Draw points
+            state.playground.data.forEach(p => {
+                const px = padding.left + (p.x / 10) * plotW;
+                const py = h - padding.bottom - (p.y / 10) * plotH;
+                const selected = p.z > thresholdValue;
+                const isVisible = state.playground.filtered ? selected : true;
+                
+                ctx.beginPath();
+                ctx.arc(px, py, isVisible ? 5 : 3, 0, Math.PI * 2);
+                
+                if (isVisible) {
+                    ctx.fillStyle = selected ? '#06b6d4' : '#64748b';
+                } else {
+                    ctx.fillStyle = 'rgba(51, 65, 85, 0.2)';
+                }
+                ctx.fill();
+            });
+
+            // Regression
+            if (n > 1) {
+                const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+                const intercept = (sumY - slope * sumX) / n;
+                const correlation = (n * sumXY - sumX * sumY) / 
+                    Math.sqrt((n * sumXX - sumX * sumX) * (n * sumYY - sumY * sumY));
+
+                const x1 = 0, y1 = slope * x1 + intercept;
+                const x2 = 10, y2 = slope * x2 + intercept;
+                
+                const px1 = padding.left + (x1 / 10) * plotW;
+                const py1 = h - padding.bottom - (Math.max(0, Math.min(10, y1)) / 10) * plotH;
+                const px2 = padding.left + (x2 / 10) * plotW;
+                const py2 = h - padding.bottom - (Math.max(0, Math.min(10, y2)) / 10) * plotH;
+                
+                ctx.beginPath();
+                ctx.moveTo(px1, py1);
+                ctx.lineTo(px2, py2);
+                ctx.strokeStyle = state.playground.filtered ? '#ef4444' : '#22c55e';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // Stats
+                document.getElementById('pgStatCorr').textContent = correlation.toFixed(3);
+                document.getElementById('pgStatCorr').className = 'stat-value ' + 
+                    (Math.abs(correlation) < 0.1 ? 'neutral' : (correlation < 0 ? 'negative' : 'positive'));
+                
+                document.getElementById('pgStatSlope').textContent = slope.toFixed(3);
+                document.getElementById('pgStatSlope').className = 'stat-value ' + 
+                    (Math.abs(slope) < 0.05 ? 'neutral' : (slope < 0 ? 'negative' : 'positive'));
+                
+                document.getElementById('pgStatN').textContent = n;
+                
+                const biasEl = document.getElementById('pgStatBias');
+                if (state.playground.filtered && Math.abs(correlation) > 0.1) {
+                    biasEl.textContent = correlation < 0 ? 'NEGATIVE' : 'POSITIVE';
+                    biasEl.className = 'stat-value negative';
+                } else {
+                    biasEl.textContent = 'NONE';
+                    biasEl.className = 'stat-value positive';
+                }
+            }
+        }
+
+        // ============================================
+        // QUIZ
+        // ============================================
+        function renderQuizQuestion() {
+            const q = state.progress.quiz.current;
+            const question = quizQuestions[q];
+            
+            // Update step indicators
+            for (let i = 1; i <= 5; i++) {
+                const step = document.getElementById(`quizStep${i}`);
+                step.classList.remove('active', 'completed');
+                if (i < q + 1) step.classList.add('completed');
+                if (i === q + 1) step.classList.add('active');
+            }
+
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = `
+                <div class="quiz-question">${q + 1}. ${question.question}</div>
+                ${question.options.map((opt, i) => `
+                    <div class="quiz-option" data-index="${i}" onclick="selectQuizOption(this, ${i})">
+                        <div class="quiz-option-letter">${String.fromCharCode(65 + i)}</div>
+                        <div>${opt}</div>
+                    </div>
+                `).join('')}
+                <div id="quizFeedback" class="quiz-feedback" style="display: none;"></div>
+            `;
+
+            // Update nav buttons
+            document.getElementById('quizPrevBtn').style.visibility = q > 0 ? 'visible' : 'hidden';
+            document.getElementById('quizNextBtn').textContent = q < quizQuestions.length - 1 ? 'Next Question →' : 'See Results →';
+            document.getElementById('quizNextBtn').disabled = true;
+        }
+
+        function selectQuizOption(el, index) {
+            const q = state.progress.quiz.current;
+            const question = quizQuestions[q];
+            
+            // If already answered, don't allow changes
+            if (state.progress.quiz.answers[q] !== undefined) return;
+            
+            // Record answer
+            state.progress.quiz.answers[q] = index;
+            const isCorrect = index === question.correct;
+            if (isCorrect) state.progress.quiz.score++;
+
+            // Update UI
+            document.querySelectorAll('.quiz-option').forEach((opt, i) => {
+                opt.classList.remove('selected');
+                if (i === question.correct) {
+                    opt.classList.add('correct');
+                } else if (i === index && !isCorrect) {
+                    opt.classList.add('incorrect');
+                }
+            });
+
+            // Show feedback
+            const feedback = document.getElementById('quizFeedback');
+            feedback.style.display = 'block';
+            feedback.className = 'quiz-feedback ' + (isCorrect ? 'correct' : 'incorrect');
+            feedback.innerHTML = `<strong>${isCorrect ? '✓ Correct!' : '✗ Incorrect'}</strong><br>${question.explanation}`;
+
+            document.getElementById('quizNextBtn').disabled = false;
+            updateProgress();
+        }
+
+        function nextQuizQuestion() {
+            if (state.progress.quiz.current < quizQuestions.length - 1) {
+                state.progress.quiz.current++;
+                renderQuizQuestion();
+            } else {
+                showQuizResults();
+            }
+        }
+
+        function prevQuizQuestion() {
+            if (state.progress.quiz.current > 0) {
+                state.progress.quiz.current--;
+                renderQuizQuestion();
+                
+                // Re-show previous answer if exists
+                const prevAnswer = state.progress.quiz.answers[state.progress.quiz.current];
+                if (prevAnswer !== undefined) {
+                    const question = quizQuestions[state.progress.quiz.current];
+                    document.querySelectorAll('.quiz-option').forEach((opt, i) => {
+                        if (i === question.correct) {
+                            opt.classList.add('correct');
+                        } else if (i === prevAnswer && prevAnswer !== question.correct) {
+                            opt.classList.add('incorrect');
+                        }
+                    });
+                    document.getElementById('quizNextBtn').disabled = false;
+                }
+            }
+        }
+
+        function showQuizResults() {
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('quizResults').style.display = 'block';
+            document.getElementById('quizScore').textContent = `${state.progress.quiz.score}/${quizQuestions.length}`;
+            document.querySelector('.nav-footer').style.display = 'none';
+        }
+
+        function resetQuiz() {
+            state.progress.quiz = { current: 0, answers: [], score: 0 };
+            document.getElementById('quizContainer').style.display = 'block';
+            document.getElementById('quizResults').style.display = 'none';
+            document.querySelector('.nav-footer').style.display = 'flex';
+            renderQuizQuestion();
+            updateProgress();
+        }
+
+        // ============================================
+        // WINDOW RESIZE HANDLER
+        // ============================================
+        window.addEventListener('resize', () => {
+            if (state.currentTab === 'learn') {
+                drawSprinklerSim();
+                drawHollywoodSim();
+            } else if (state.currentTab === 'examples' && state.example.selected !== null) {
+                drawExampleSim();
+            } else if (state.currentTab === 'playground') {
+                drawPlaygroundSim();
+            }
+        });
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            showTab('learn');
+            setTimeout(() => {
+                initSprinklerSim();
+                initHollywoodSim();
+            }, 100);
+        });
+    </script>
+</body>
+</html>
